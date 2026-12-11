@@ -1,0 +1,1 @@
+Hexta.PushCampaigns · MIT licence · © 2026 HextaSoft Digital Solutions · [Repository](https://github.com/hextasoft/Hexta.PushCampaigns) · [Report an issue](https://github.com/hextasoft/Hexta.PushCampaigns/issues) · Security problems: support@hextasoft.com (privately, please)
