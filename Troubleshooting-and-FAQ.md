@@ -109,13 +109,14 @@ Check these in order:
 ### Browsers stopped receiving after a VAPID key change
 
 - **Why:** a browser subscription is tied to the public key it was made with. After a change, push services answer
-  **403**. During a campaign each person is sent separately, so each refused browser is treated as "made with a
-  different key": it is reported as `tokenNotRegistered` and the device is marked inactive (unless the push service's
-  answer mentions the JWT, which is reported as `authenticationFailed` and keeps the device). (Only when **every**
-  recipient of one call is refused, with at least two in the call, does the library treat it as a key problem, keep
-  the subscriptions and log `Web Push: ... refused the VAPID authorization ...`.)
-- **Fix:** keep one key pair per environment and never change it. If you had to change it, each browser must
-  subscribe again with the new public key and call `PUT /devices`; that makes the device active again.
+  **403**. From version 0.9.2, as long as your new keys haven't worked at that push service yet, the library keeps
+  those browsers: the report shows `authenticationFailed`, and the log shows warning 206
+  (`Web Push: ... refused ... before this server's VAPID keys had worked there`). Once browsers that subscribed with
+  the new key get messages from the same push service, the old subscriptions there are removed (`tokenNotRegistered`,
+  device inactive), because they can never receive your messages. (Version 0.9.1 and earlier removed them straight
+  away during campaigns.) See [Web Push setup: keep the same keys](Web-Push-Setup#keep-the-same-keys).
+- **Fix:** if the change was a mistake, put the old keys back and restart: nothing was lost. If it was on purpose, each
+  browser must subscribe again with the new public key and call `PUT /devices`; that makes the device active again.
 
 ### Devices were "removed"
 

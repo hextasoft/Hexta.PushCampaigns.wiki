@@ -180,11 +180,23 @@ var token = subscription.ToToken(); // {"endpoint":"…","keys":{"p256dh":"…",
 A browser subscription is tied to the public key it was made with. **If you change the keys, every existing
 subscription stops working**, and each browser has to subscribe again.
 
-When a push service refuses a subscription with 403, the library flags it for removal (`ShouldRemoveToken`), because
-it was made with a different key. But when **every** browser that answered in one provider call (at least two) is
-refused with 401 or 403, or the answer names the JWT, the problem is your keys: the library reports
-`AuthenticationFailed` and keeps the subscriptions, so a key mistake can't wipe your list. If you changed the keys on
-purpose, delete the old subscriptions yourself.
+When a push service refuses a subscription with 403, the library has to decide: was the subscription made with
+another key, or are **your** keys wrong? It decides like this (version 0.9.2 and later):
+
+1. **Your keys have already worked at that push service** (at least one browser there got a message since the app
+   started): the 403 means that one subscription was made with another key. It is flagged for removal
+   (`ShouldRemoveToken`).
+2. **Your keys haven't worked there yet:** the library can't tell, so it keeps the subscription, reports
+   `AuthenticationFailed` and logs warning 206 (`Web Push: ... refused ... before this server's VAPID keys had worked
+   there`).
+3. **Every browser in one call (at least two) is refused, or the answer names the JWT:** it's your keys.
+   `AuthenticationFailed`, subscriptions kept, one warning.
+
+So a key mistake can't wipe your list, even during a campaign, which sends to one browser at a time. Each push
+service (Google, Mozilla, Apple, Microsoft) is judged separately.
+
+If you changed the keys on purpose, the old subscriptions can never receive messages. They are removed once browsers
+that subscribed with the new key start getting messages from the same push service.
 
 ## Check it works
 
